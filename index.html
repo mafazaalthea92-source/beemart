@@ -9,9 +9,9 @@
   <meta name="apple-mobile-web-app-title" content="Bee Mart" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>BEE MART — Bright End Effect | Manajemen Kas & Kantin Kapal</title>
-  <link id="pwa-manifest" rel="manifest" href="" />
-  <link id="pwa-favicon" rel="icon" type="image/png" href="" />
-  <link id="pwa-apple-icon" rel="apple-touch-icon" href="" />
+  <link id="pwa-manifest" rel="manifest" href="./manifest.json" />
+  <link id="pwa-favicon" rel="icon" type="image/png" href="./icon-192.png" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -147,9 +147,12 @@
             Catat kasir, pengeluaran bahan makanan otomatis masuk stok, transfer, gaji petugas, BKU, hingga bagi hasil partner dalam satu aplikasi PWA siap offline.
           </p>
         </div>
-        <div class="mt-8 pt-5 border-t border-white/15 text-[11px] text-teal-100/80 space-y-1">
-          <div class="font-semibold text-[#FACC15]">Mode Preview / Vercel Ready</div>
-          <div>Ganti <code class="bg-white/10 px-1.5 py-0.5 rounded">IS_PREVIEW = false</code> & isi <code class="bg-white/10 px-1.5 py-0.5 rounded">GAS_API_URL</code> untuk live ke Google Sheets.</div>
+        <div id="login-mode-badge" class="mt-8 pt-5 border-t border-white/15 text-[11px] text-teal-100/80 space-y-1.5">
+          <div class="font-semibold text-[#FACC15]">Mode Demo Lokal (Belum Terhubung Sheets)</div>
+          <div>Tempel URL Web App Google Apps Script (<code class="bg-white/10 px-1.5 py-0.5 rounded">/exec</code>) untuk beralih ke <strong>Mode Live</strong>.</div>
+          <button type="button" onclick="openApiConfigModal()" class="mt-1 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] inline-flex items-center gap-1.5 transition">
+            <i data-lucide="link" class="w-3.5 h-3.5"></i> Hubungkan URL Google Sheets
+          </button>
         </div>
       </div>
 
@@ -173,9 +176,13 @@
             <i data-lucide="smartphone" class="w-4 h-4 text-[#08666A]"></i>
             <span>Instal Aplikasi di Android / HP</span>
           </button>
+          <button type="button" onclick="openWebAPKModal()" class="w-full py-2.5 rounded-xl bg-teal-50 hover:bg-teal-100 border border-teal-200 text-[#08666A] font-bold text-xs transition flex items-center justify-center gap-2">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            <span>Download File WebAPK / APK Android</span>
+          </button>
         </form>
 
-        <div class="mt-6 pt-5 border-t border-[#EAF1F0]">
+        <div id="login-demo-box" class="mt-6 pt-5 border-t border-[#EAF1F0]">
           <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5">Akses Cepat Demo (Klik untuk isi)</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button type="button" onclick="fillDemoLogin('owner','beemart2026')" class="p-2.5 rounded-xl bg-[#1AC4AE]/10 hover:bg-[#1AC4AE]/20 text-left transition">
@@ -241,6 +248,9 @@
             <i data-lucide="download" class="w-3.5 h-3.5"></i> Instal di Android / PC
           </button>
         </div>
+        <button onclick="openWebAPKModal()" class="mt-2 w-full py-1.5 rounded-lg bg-[#1AC4AE]/25 hover:bg-[#1AC4AE]/40 border border-[#1AC4AE]/40 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i> Download WebAPK (.apk)
+        </button>
         <button onclick="logoutApp()" class="mt-2.5 w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar Akun
         </button>
@@ -279,6 +289,9 @@
       <div class="p-4 border-t border-white/10 space-y-2">
         <button onclick="toggleDrawer(false); triggerInstallPWA();" class="pwa-install-trigger w-full py-2.5 rounded-xl bg-[#1AC4AE] hover:bg-teal-400 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-sm">
           <i data-lucide="smartphone" class="w-4 h-4"></i> Instal Aplikasi di Android
+        </button>
+        <button onclick="toggleDrawer(false); openWebAPKModal();" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs flex items-center justify-center gap-1.5">
+          <i data-lucide="file-down" class="w-4 h-4"></i> Download File WebAPK (.apk)
         </button>
         <button onclick="toggleDrawer(false); logoutApp();" class="w-full py-2.5 rounded-xl bg-[#FACC15] text-slate-900 font-bold text-xs">Keluar Akun</button>
       </div>
@@ -343,10 +356,92 @@
   <script>
     // =========================================================================
     // KONFIGURASI DEPLOYMENT (GITHUB + VERCEL + GOOGLE APPS SCRIPT API)
-    // UBAH IS_PREVIEW KE false & ISI GAS_API_URL SAAT LIVE DI VERCEL
+    // ISI GAS_API_URL DENGAN URL WEB APP (/exec) ANDA — OTOMATIS MODE LIVE!
     // =========================================================================
-    const IS_PREVIEW = false;
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwNYJE14l_OtRziq9940KeS4xFfpt6-ZyyRagC0iwCCLZ_tneDR6_K0bYG6FhV08k27vw/exec';
+    const API_URL_STORAGE_KEY = 'beemart_gas_api_url_v1';
+
+    function getActiveApiUrl() {
+      try {
+        const saved = (localStorage.getItem(API_URL_STORAGE_KEY) || '').trim();
+        if (saved && saved.startsWith('https://script.google.com/')) return saved;
+      } catch (e) {}
+      return (GAS_API_URL || '').trim();
+    }
+
+    function isLiveMode() {
+      const url = getActiveApiUrl();
+      return url.startsWith('https://script.google.com/') && !url.includes('GANTI_DENGAN_URL_WEB_APP_ANDA');
+    }
+
+    function updateLoginModeUI() {
+      const live = isLiveMode();
+      const badge = document.getElementById('login-mode-badge');
+      const demoBox = document.getElementById('login-demo-box');
+      if (badge) {
+        if (live) {
+          badge.innerHTML = `
+            <div class="font-semibold text-emerald-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-300 inline-block"></span> Mode Live — Terhubung ke Google Sheets
+            </div>
+            <div class="text-teal-100/75">Seluruh transaksi tersimpan otomatis ke database Google Sheets perusahaan.</div>
+            <button type="button" onclick="openApiConfigModal()" class="mt-1 text-[10px] underline text-teal-100/80 hover:text-white">Ubah URL API</button>
+          `;
+        } else {
+          badge.innerHTML = `
+            <div class="font-semibold text-[#FACC15]">Mode Demo Lokal (Belum Terhubung Sheets)</div>
+            <div>Isi <code class="bg-white/10 px-1.5 py-0.5 rounded">GAS_API_URL</code> di kode atau klik tombol di bawah untuk beralih ke <strong>Mode Live</strong>.</div>
+            <button type="button" onclick="openApiConfigModal()" class="mt-1 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-bold text-[11px] inline-flex items-center gap-1.5 transition">
+              <i data-lucide="link" class="w-3.5 h-3.5"></i> Hubungkan URL Google Sheets
+            </button>
+          `;
+        }
+      }
+      if (demoBox) demoBox.classList.toggle('hidden', live);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openApiConfigModal() {
+      const currentUrl = isLiveMode() ? getActiveApiUrl() : '';
+      openModal('Hubungkan Backend Google Sheets (Mode Live)', `
+        <div class="space-y-3 text-xs text-slate-600">
+          <p>Tempel <strong>URL Aplikasi Web</strong> dari Google Apps Script Anda (harus diawali <code class="bg-slate-100 px-1 rounded">https://script.google.com/macros/s/...</code> dan berakhiran <code class="bg-slate-100 px-1 rounded">/exec</code>).</p>
+          <div>
+            <label class="font-bold text-slate-700">URL Web App Google Apps Script</label>
+            <input id="cfg-gas-url" type="url" value="${currentUrl}" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full mt-1 px-3 py-2.5 rounded-xl border border-[#EAF1F0] text-xs font-mono" />
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[11px]">
+            <strong>Tips Permanen:</strong> Agar semua HP otomatis langsung Mode Live tanpa menempel link satu per satu, tempel juga URL yang sama pada variabel <code class="font-mono">GAS_API_URL</code> di file <code class="font-mono">index.html</code> GitHub Anda.
+          </div>
+        </div>
+      `, `
+        <button onclick="clearSavedApiUrl()" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 text-xs font-bold">Kembali ke Demo</button>
+        <button onclick="saveApiUrlConfig()" class="px-4 py-2 rounded-xl bg-[#08666A] text-white text-xs font-bold">Simpan & Aktifkan Live</button>
+      `);
+    }
+
+    function saveApiUrlConfig() {
+      const val = (document.getElementById('cfg-gas-url')?.value || '').trim();
+      if (!val.startsWith('https://script.google.com/') || !val.endsWith('/exec')) {
+        showToast('URL tidak valid. Harus diawali https://script.google.com/ dan berakhiran /exec', 'error');
+        return;
+      }
+      localStorage.setItem(API_URL_STORAGE_KEY, val);
+      localStorage.removeItem(DB_KEY);
+      localStorage.removeItem(AUTH_KEY);
+      closeModal();
+      updateLoginModeUI();
+      updateSyncUI();
+      showToast('Mode Live aktif! Silakan login dengan akun dari sheet Users.', 'success');
+    }
+
+    function clearSavedApiUrl() {
+      localStorage.removeItem(API_URL_STORAGE_KEY);
+      closeModal();
+      updateLoginModeUI();
+      updateSyncUI();
+      showToast('URL lokal dihapus.', 'info');
+    }
 
     const DB_KEY = 'beemart_pwa_db_v3';
     const AUTH_KEY = 'beemart_pwa_auth_v3';
@@ -608,13 +703,13 @@
         if (lbl) lbl.textContent = `${q.length} menunggu sinkronisasi`;
       } else {
         if (btn) { btn.classList.add('hidden'); btn.classList.remove('flex'); }
-        if (lbl) lbl.textContent = IS_PREVIEW ? 'Mode Preview Lokal' : 'Tersinkron ke Sheets';
+        if (lbl) lbl.textContent = isLiveMode() ? 'Tersinkron ke Sheets' : 'Mode Demo Lokal';
       }
     }
 
     async function callAPI(action, payload, onDone) {
       saveLocalDB();
-      if (IS_PREVIEW) {
+      if (!isLiveMode()) {
         if (typeof onDone === 'function') onDone({ ok: true });
         return;
       }
@@ -627,7 +722,7 @@
         return;
       }
       try {
-        const res = await fetch(GAS_API_URL, {
+        const res = await fetch(getActiveApiUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action, payload })
@@ -646,9 +741,9 @@
     async function syncOfflineQueue() {
       const q = getOfflineQueue();
       if (!q.length) return;
-      if (IS_PREVIEW) { setOfflineQueue([]); showToast('Antrean lokal dibersihkan (Mode Preview).', 'info'); return; }
+      if (!isLiveMode()) { setOfflineQueue([]); showToast('Antrean lokal dibersihkan (Mode Demo).', 'info'); return; }
       try {
-        const res = await fetch(GAS_API_URL, {
+        const res = await fetch(getActiveApiUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'apiSyncOfflineQueue', payload: q })
@@ -661,6 +756,31 @@
       } catch (e) {
         showToast('Gagal sinkronisasi. Periksa koneksi internet.', 'error');
       }
+    }
+
+    async function refreshLiveDB() {
+      if (!isLiveMode() || !navigator.onLine) return;
+      try {
+        const res = await fetch(getActiveApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'apiGetInitialData', payload: {} })
+        });
+        const json = await res.json();
+        if (json && json.kapal) {
+          db = json;
+          if (!db.settings) db.settings = createSeedDB().settings;
+          if (!db.settings.company) db.settings.company = createSeedDB().settings.company;
+          if (!Array.isArray(db.titipanTransaksi)) db.titipanTransaksi = [];
+          if (!Array.isArray(db.pengeluaranKapal)) db.pengeluaranKapal = [];
+          if (db.settings.apkDownloadUrl) {
+            try { localStorage.setItem(APK_URL_STORAGE_KEY, db.settings.apkDownloadUrl); } catch (e) {}
+          }
+          saveLocalDB();
+          renderRoute();
+          showToast('Data berhasil dimuat ulang dari Google Sheets.', 'success');
+        }
+      } catch (e) {}
     }
 
     // =========================================================================
@@ -789,7 +909,7 @@
         return;
       }
 
-      if (IS_PREVIEW) {
+      if (!isLiveMode()) {
         const found = (db.users || []).find(u =>
           String(u.username || '').trim().toLowerCase() === username &&
           String(u.password || '') === password &&
@@ -804,8 +924,8 @@
       }
 
       try {
-        showToast('Menghubungkan ke server...', 'info');
-        const res = await fetch(GAS_API_URL, {
+        showToast('Menghubungkan ke Google Sheets...', 'info');
+        const res = await fetch(getActiveApiUrl(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'apiLogin', payload: { username, password } })
@@ -817,11 +937,15 @@
         }
         if (json.db) {
           db = json.db;
+          if (!Array.isArray(db.titipanTransaksi)) db.titipanTransaksi = [];
+          if (db.settings?.apkDownloadUrl) {
+            try { localStorage.setItem(APK_URL_STORAGE_KEY, db.settings.apkDownloadUrl); } catch (e) {}
+          }
           saveLocalDB();
         }
         finishLogin(json.user);
       } catch (err) {
-        showToast('Gagal terhubung ke API Google Sheets.', 'error');
+        showToast('Gagal terhubung ke API Google Sheets. Periksa URL /exec & izin Anyone.', 'error');
       }
     }
 
@@ -2118,7 +2242,7 @@
       e.was_hutang = true;
       e.tgl_lunas = todayISO();
       addAudit('Pelunasan Hutang', `${idExp} (${e.supplier || '-'}) ditandai Lunas`);
-      callAPI('apiMarkExpensePaid', { id_exp: idExp, oleh: currentUser.nama });
+      callAPI('apiMarkExpensePaid', { id_exp: idExp, tgl_lunas: e.tgl_lunas, oleh: currentUser.nama });
       showToast('Status hutang supplier berhasil diubah menjadi Lunas.', 'success');
       renderRoute();
     }
@@ -2572,17 +2696,19 @@
     function savePetugas() {
       const nama = document.getElementById('np-nama').value.trim();
       if (!nama) { showToast('Nama petugas wajib diisi.', 'warning'); return; }
-      db.petugas.push({
+      const rec = {
         id_petugas: uid('PTG'), nama,
         id_kapal: document.getElementById('np-kapal').value,
         tarif_fullshift: Number(document.getElementById('np-full').value) || 120000,
         tarif_halfshift: Number(document.getElementById('np-half').value) || 60000,
         tarif_tambahan: Number(document.getElementById('np-tmb').value) || 10000,
         status: 'Aktif'
-      });
-      saveLocalDB();
+      };
+      db.petugas.push(rec);
+      addAudit('Tambah Petugas', `${rec.nama} (${getShipName(rec.id_kapal)})`);
+      callAPI('apiSavePetugas', rec);
       closeModal();
-      showToast('Petugas baru ditambahkan.', 'success');
+      showToast('Petugas baru ditambahkan & disinkronkan.', 'success');
       renderRoute();
     }
 
@@ -3437,7 +3563,7 @@
 
       addAudit('Status Hutang Supplier', `${e.id_exp} (${e.supplier}): ${newStatus === 'Cash' ? 'Lunas' : 'Hutang'}`);
       if (newStatus === 'Cash') {
-        callAPI('apiMarkExpensePaid', { id_exp: e.id_exp, oleh: currentUser.nama });
+        callAPI('apiMarkExpensePaid', { id_exp: e.id_exp, tgl_lunas: e.tgl_lunas, oleh: currentUser.nama });
       }
       callAPI('apiUpdateShipExpense', { expense: e, diff: 0, oldDate: e.tanggal, oleh: currentUser.nama });
       closeModal();
@@ -3657,6 +3783,27 @@
               Aturan R2: Transfer mengurangi saldo harian kapal
             </label>
             <button onclick="saveCompanySettings()" class="w-full py-2.5 rounded-xl bg-[#08666A] text-white text-xs font-bold">Simpan Profil & Pengaturan</button>
+            <div class="pt-3 mt-2 border-t border-[#EAF1F0] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="text-xs font-bold text-slate-800">Koneksi Google Sheets &amp; WebAPK</div>
+                ${isLiveMode() ? `<button type="button" onclick="refreshLiveDB()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold inline-flex items-center gap-1"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Muat Ulang Sheets</button>` : `<button type="button" onclick="openApiConfigModal()" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold">Hubungkan Sheets</button>`}
+              </div>
+              <div>
+                <label class="text-[11px] font-semibold text-slate-600">Link Download File .APK (Opsional, default: <code class="bg-slate-100 px-1 rounded">./beemart.apk</code>)</label>
+                <div class="flex gap-2 mt-1">
+                  <input id="set-apk-url" type="text" value="${getApkDownloadUrl()}" placeholder="./beemart.apk atau link Google Drive / GitHub Release" class="flex-1 px-3 py-1.5 rounded-xl border text-xs font-mono" />
+                  <button type="button" onclick="saveApkUrlSetting()" class="px-3 py-1.5 rounded-xl bg-[#08666A] text-white text-xs font-bold shrink-0">Simpan</button>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="downloadWebAPKBundle()" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#08666A] text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="package" class="w-3.5 h-3.5"></i> Unduh Paket WebAPK (5 File)
+                </button>
+                <button type="button" onclick="openPWABuilder()" class="px-3 py-1.5 rounded-xl bg-[#4CA2E8]/15 hover:bg-[#4CA2E8]/25 text-[#2374B8] text-xs font-bold inline-flex items-center gap-1.5">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Build .APK (PWABuilder)
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Kelola Daftar Kapal Dinamis -->
@@ -3949,54 +4096,44 @@
     }
 
     function initPWA() {
+      const isHostedHTTPS = location.protocol === 'https:' &&
+        !location.hostname.includes('googleusercontent') &&
+        !location.hostname.includes('usercontent');
+
       try {
-        const icon192 = generatePWAIconPNG(192);
-        const icon512 = generatePWAIconPNG(512);
-        const icons = [];
-        if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
-        if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
-
-        if (icon192) {
-          const fav = document.getElementById('pwa-favicon');
-          const apple = document.getElementById('pwa-apple-icon');
-          if (fav) fav.href = icon192;
-          if (apple) apple.href = icon192;
-        }
-
-        const manifest = {
-          id: './',
-          name: 'BEE MART — Manajemen Kas & Kantin Kapal',
-          short_name: 'Bee Mart',
-          description: 'Aplikasi Manajemen Kas, Kasir, Stok & Bagi Hasil Kantin Kapal Bee Mart',
-          start_url: './',
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          background_color: '#F6F9F8',
-          theme_color: '#08666A',
-          icons
-        };
-        const mLink = document.getElementById('pwa-manifest');
-        if (mLink) mLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-
-        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-          const swCode = `
-            const CACHE_NAME = 'beemart-pwa-v3';
-            self.addEventListener('install', e => self.skipWaiting());
-            self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-            self.addEventListener('fetch', e => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                fetch(e.request).then(res => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then(c => c.put(e.request, copy)).catch(() => {});
-                  return res;
-                }).catch(() => caches.match(e.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        if (isHostedHTTPS) {
+          // Mode Vercel/HTTPS: WAJIB pakai file statis manifest.json & sw.js agar Android membuat WebAPK penuh (tanpa logo browser)
+          if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+          }
+        } else {
+          // Mode Preview/Lokal: fallback manifest dinamis
+          const icon192 = generatePWAIconPNG(192);
+          const icon512 = generatePWAIconPNG(512);
+          const icons = [];
+          if (icon192) icons.push({ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' });
+          if (icon512) icons.push({ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' });
+          if (icon192) {
+            const fav = document.getElementById('pwa-favicon');
+            const apple = document.getElementById('pwa-apple-icon');
+            if (fav) fav.href = icon192;
+            if (apple) apple.href = icon192;
+          }
+          const manifest = {
+            id: './',
+            name: 'BEE MART — Manajemen Kas & Kantin Kapal',
+            short_name: 'Bee Mart',
+            description: 'Aplikasi Manajemen Kas, Kasir, Stok & Bagi Hasil Kantin Kapal Bee Mart',
+            start_url: './',
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait-primary',
+            background_color: '#F6F9F8',
+            theme_color: '#08666A',
+            icons
+          };
+          const mLink = document.getElementById('pwa-manifest');
+          if (mLink) mLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
         }
       } catch (e) {}
 
@@ -4014,6 +4151,218 @@
       });
 
       updatePWAInstallVisibility();
+    }
+
+    function downloadPWAIcons() {
+      [192, 512].forEach((sz, idx) => {
+        const dataUrl = generatePWAIconPNG(sz);
+        if (!dataUrl) return;
+        setTimeout(() => {
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `icon-${sz}.png`;
+          a.click();
+        }, idx * 350);
+      });
+      showToast('icon-192.png & icon-512.png diunduh! Upload keduanya ke GitHub sejajar dengan index.html.', 'success');
+    }
+
+    const APK_URL_STORAGE_KEY = 'beemart_apk_download_url_v1';
+
+    function getApkDownloadUrl() {
+      const fromDb = (db?.settings?.apkDownloadUrl || '').trim();
+      if (fromDb) return fromDb;
+      try {
+        const saved = (localStorage.getItem(APK_URL_STORAGE_KEY) || '').trim();
+        if (saved) return saved;
+      } catch (e) {}
+      return './beemart.apk';
+    }
+
+    function saveApkUrlSetting() {
+      const val = (document.getElementById('set-apk-url')?.value || '').trim();
+      if (!db.settings) db.settings = {};
+      db.settings.apkDownloadUrl = val;
+      if (!val) localStorage.removeItem(APK_URL_STORAGE_KEY);
+      else localStorage.setItem(APK_URL_STORAGE_KEY, val);
+      callAPI('apiSaveSettings', { apkDownloadUrl: val });
+      showToast('Link download file .APK disimpan & disinkronkan.', 'success');
+    }
+
+    function saveApkUrlSetting() {
+      const val = (document.getElementById('set-apk-url')?.value || '').trim();
+      if (!val) localStorage.removeItem(APK_URL_STORAGE_KEY);
+      else localStorage.setItem(APK_URL_STORAGE_KEY, val);
+      showToast('Link download file .APK disimpan.', 'success');
+    }
+
+    function downloadTextFile(filename, content, mime = 'application/json') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadWebAPKBundle() {
+      const manifestJSON = JSON.stringify({
+        id: '/',
+        name: 'BEE MART — Manajemen Kas & Kantin Kapal',
+        short_name: 'Bee Mart',
+        description: 'Aplikasi Manajemen Kas, Kasir, Stok & Bagi Hasil Kantin Kapal Bee Mart',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        orientation: 'portrait-primary',
+        background_color: '#F6F9F8',
+        theme_color: '#08666A',
+        icons: [
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      }, null, 2);
+
+      const swJS = `const CACHE_NAME = 'beemart-pwa-v3';
+const ASSETS = ['/', '/index.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).catch(() => {}));
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    fetch(e.request).then((res) => {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then((c) => c.put(e.request, copy)).catch(() => {});
+      return res;
+    }).catch(() => caches.match(e.request))
+  );
+});`;
+
+      const vercelJSON = JSON.stringify({
+        cleanUrls: true,
+        headers: [
+          { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }, { key: 'Service-Worker-Allowed', value: '/' }] },
+          { source: '/manifest.json', headers: [{ key: 'Content-Type', value: 'application/manifest+json; charset=utf-8' }, { key: 'Cache-Control', value: 'no-cache' }] },
+          { source: '/(.*)', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }] }
+        ]
+      }, null, 2);
+
+      const files = [
+        () => downloadTextFile('manifest.json', manifestJSON, 'application/manifest+json'),
+        () => downloadTextFile('sw.js', swJS, 'application/javascript'),
+        () => downloadTextFile('vercel.json', vercelJSON, 'application/json'),
+        () => {
+          const d192 = generatePWAIconPNG(192);
+          if (d192) { const a = document.createElement('a'); a.href = d192; a.download = 'icon-192.png'; a.click(); }
+        },
+        () => {
+          const d512 = generatePWAIconPNG(512);
+          if (d512) { const a = document.createElement('a'); a.href = d512; a.download = 'icon-512.png'; a.click(); }
+        }
+      ];
+
+      files.forEach((fn, i) => setTimeout(fn, i * 400));
+      showToast('Mengunduh 5 file WebAPK (manifest.json, sw.js, vercel.json, icon-192.png, icon-512.png)...', 'success');
+    }
+
+    function openPWABuilder() {
+      const isHosted = location.protocol === 'https:' && !location.hostname.includes('googleusercontent') && !location.hostname.includes('usercontent');
+      const targetUrl = isHosted
+        ? `https://www.pwabuilder.com/reportcard?site=${encodeURIComponent(location.origin)}`
+        : 'https://www.pwabuilder.com/';
+      window.open(targetUrl, '_blank', 'noopener');
+      showToast('Membuka PWABuilder untuk konversi ke file .APK Android.', 'info');
+    }
+
+    async function downloadDirectAPK() {
+      const apkUrl = getApkDownloadUrl();
+      const isHosted = location.protocol === 'https:' && !location.hostname.includes('googleusercontent') && !location.hostname.includes('usercontent');
+
+      if (!isHosted && apkUrl.startsWith('./')) {
+        showToast('Upload file beemart.apk ke GitHub/Vercel terlebih dahulu, atau buat .APK via tombol PWABuilder.', 'warning');
+        return;
+      }
+
+      if (apkUrl.startsWith('./') || apkUrl.startsWith('/')) {
+        try {
+          const res = await fetch(apkUrl, { method: 'HEAD' });
+          if (!res.ok) {
+            showToast('File beemart.apk belum ditemukan di server Vercel. Buat dulu lewat PWABuilder lalu upload ke GitHub.', 'warning');
+            return;
+          }
+        } catch (e) {}
+      }
+
+      const a = document.createElement('a');
+      a.href = apkUrl;
+      a.download = 'beemart.apk';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.click();
+      showToast('Mengunduh file APK Android Bee Mart...', 'success');
+    }
+
+    function openWebAPKModal() {
+      const apkUrl = getApkDownloadUrl();
+      openModal('Download & Konversi WebAPK / APK Android', `
+        <div class="space-y-4 text-xs text-slate-600">
+          <!-- Opsi 1: Download file .apk langsung -->
+          <div class="p-4 rounded-xl bg-teal-50 border border-teal-200 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-extrabold text-[#08666A]">1. Download File APK Android (.apk)</div>
+                <p class="mt-0.5 text-[11px] text-slate-600">File installer Android langsung (tanpa logo browser, bisa dikirim lewat WhatsApp ke Kepala Kantin).</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[#08666A] text-white text-[10px] font-bold shrink-0">APK</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="downloadDirectAPK()" class="px-4 py-2 rounded-xl bg-[#08666A] hover:bg-[#0D7D82] text-white text-xs font-extrabold inline-flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download beemart.apk
+              </button>
+              <button type="button" onclick="openPWABuilder()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-teal-200 text-[#08666A] text-xs font-bold inline-flex items-center gap-1.5">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Buat .APK via PWABuilder
+              </button>
+            </div>
+            <div class="text-[10px] text-slate-500">Sumber file: <code class="bg-white/80 px-1.5 py-0.5 rounded font-mono">${apkUrl}</code></div>
+          </div>
+
+          <!-- Opsi 2: Unduh 5 File WebAPK untuk GitHub/Vercel -->
+          <div class="p-4 rounded-xl bg-[#F8FBFA] border border-[#EAF1F0] space-y-2">
+            <div class="text-sm font-bold text-slate-800">2. Unduh Paket File WebAPK (Untuk GitHub + Vercel)</div>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Unduh otomatis 5 file wajib (<code class="bg-slate-100 px-1 rounded">manifest.json</code>, <code class="bg-slate-100 px-1 rounded">sw.js</code>, <code class="bg-slate-100 px-1 rounded">vercel.json</code>, <code class="bg-slate-100 px-1 rounded">icon-192.png</code>, <code class="bg-slate-100 px-1 rounded">icon-512.png</code>) lalu upload ke GitHub agar Chrome Android otomatis menginstal WebAPK penuh tanpa logo browser.
+            </p>
+            <button type="button" onclick="downloadWebAPKBundle()" class="px-3.5 py-2 rounded-xl bg-[#FACC15] hover:bg-yellow-300 text-slate-900 text-xs font-extrabold inline-flex items-center gap-1.5">
+              <i data-lucide="package" class="w-3.5 h-3.5"></i> Unduh 5 File Paket WebAPK
+            </button>
+          </div>
+
+          <!-- Opsi 3: Instal WebAPK langsung di Chrome -->
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] space-y-1">
+            <div class="font-bold">Cara Cepat Membuat File <code>beemart.apk</code> (2 Menit):</div>
+            <ol class="list-decimal pl-4 space-y-0.5">
+              <li>Klik <strong>Unduh 5 File Paket WebAPK</strong> &amp; upload ke GitHub bersama <code>index.html</code>.</li>
+              <li>Klik <strong>Buat .APK via PWABuilder</strong>, tempel link Vercel Anda &gt; pilih <strong>Package For Stores</strong> &gt; <strong>Android</strong> &gt; <strong>Download Package</strong>.</li>
+              <li>Ambil file <code>.apk</code> di dalam ZIP, ubah namanya menjadi <code>beemart.apk</code>, lalu upload ke folder root GitHub Anda. Tombol <strong>Download beemart.apk</strong> di atas langsung aktif!</li>
+            </ol>
+          </div>
+        </div>
+      `, `
+        <button onclick="closeModal(); triggerInstallPWA();" class="px-3.5 py-2 rounded-xl border border-[#EAF1F0] bg-white hover:bg-slate-50 text-xs font-bold text-[#08666A]">Instal Langsung (Chrome)</button>
+        <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-[#08666A] text-white text-xs font-bold">Tutup</button>
+      `);
     }
 
     function copyAppLinkForInstall() {
@@ -4093,12 +4442,14 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalDB();
+      updateLoginModeUI();
       initPWA();
       updateSyncUI();
       try {
         const saved = localStorage.getItem(AUTH_KEY);
         if (saved) {
           finishLogin(JSON.parse(saved));
+          if (isLiveMode()) refreshLiveDB();
           return;
         }
       } catch (e) {}
